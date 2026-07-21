@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<title>幸运刮刮乐</title>
+
+<style>
+
+body{
+background:#222;
+color:white;
+text-align:center;
+font-family:"Microsoft YaHei";
+}
+
+
+#board{
+
+width:420px;
+margin:auto;
+
+display:grid;
+grid-template-columns:repeat(4,100px);
+gap:8px;
+
+}
+
+
+.cell{
+
+height:100px;
+background:#666;
+
+border-radius:10px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:18px;
+
+cursor:pointer;
+
+}
+
+
+.cell:hover{
+
+background:#999;
+
+}
+
+
+.open{
+
+background:white;
+color:black;
+
+}
+
+
+
+button{
+
+padding:12px 30px;
+font-size:18px;
+margin:20px;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<h1>🎰 幸运刮刮乐</h1>
+
+
+<div id="board"></div>
+
+
+<button onclick="newGame()">
+购买下一张
+</button>
+
+
+<h2 id="result"></h2>
+
+
+<p>
+投入：
+<span id="cost">0</span>
+元
+</p>
+
+
+<p>
+奖金：
+<span id="money">0</span>
+元
+</p>
+
+
+<p>
+累计盈亏：
+<span id="profit">0</span>
+元
+</p>
+
+
+
+<script>
+
+
+let prizes=[];
+
+let totalMoney=0;
+
+let totalCost=0;
+
+
+
+function randomPrize(){
+
+
+let r=Math.random();
+
+
+if(r<0.75)
+return 0;
+
+
+if(r<0.90)
+return 20;
+
+
+if(r<0.97)
+return Math.floor(Math.random()*10)*10+50;
+
+
+if(r<0.995)
+return Math.floor(Math.random()*50)*100+500;
+
+
+if(r<0.9995)
+return Math.floor(Math.random()*10)*10000+5000;
+
+
+return 1000000;
+
+
+}
+
+
+
+
+function newGame(){
+
+
+let board=document.getElementById("board");
+
+board.innerHTML="";
+
+
+prizes=[];
+
+
+//生成16个格子的奖项
+
+for(let i=0;i<16;i++){
+
+prizes.push(randomPrize());
+
+}
+
+
+
+//打乱奖项位置
+
+prizes.sort(()=>Math.random()-0.5);
+
+
+
+for(let i=0;i<16;i++){
+
+
+let cell=document.createElement("div");
+
+
+cell.className="cell";
+
+cell.innerHTML="?";
+
+
+
+cell.onclick=function(){
+
+
+if(cell.classList.contains("open"))
+return;
+
+
+cell.innerHTML=
+prizes[i]==0?
+"谢谢参与":
+prizes[i]+"元";
+
+
+cell.classList.add("open");
+
+
+checkFinish();
+
+
+}
+
+
+
+board.appendChild(cell);
+
+
+}
+
+
+
+totalCost+=20;
+
+
+update();
+
+
+
+}
+
+
+
+
+function checkFinish(){
+
+
+let cells=document.querySelectorAll(".cell");
+
+
+let finish=true;
+
+
+cells.forEach(c=>{
+
+if(!c.classList.contains("open"))
+finish=false;
+
+});
+
+
+
+if(finish){
+
+
+let sum=0;
+
+
+prizes.forEach(p=>sum+=p);
+
+
+totalMoney+=sum;
+
+
+document.getElementById("result").innerHTML=
+"本张彩票奖金："+sum+"元";
+
+
+update();
+
+
+}
+
+
+
+}
+
+
+
+
+function update(){
+
+
+document.getElementById("cost").innerHTML=
+totalCost;
+
+
+document.getElementById("money").innerHTML=
+totalMoney;
+
+
+document.getElementById("profit").innerHTML=
+totalMoney-totalCost;
+
+
+}
+
+
+
+newGame();
+
+
+
+</script>
+
+
+</body>
+
+</html>
